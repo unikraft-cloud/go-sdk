@@ -16,9 +16,9 @@ var _ time.Time
 
 // An identifier for a node.  Either a name or a UUID.
 type NameOrUUID struct {
-	// Mutually exclusive with name.
+	// The UUID of the resource.
 	Uuid *string `json:"uuid,omitzero"`
-	// Mutually exclusive with UUID.
+	// The name of the resource.
 	Name *string `json:"name,omitzero"`
 	// (Only applies when using global control plane).
 	// The metro of the resource.
