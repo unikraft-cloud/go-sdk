@@ -32,6 +32,10 @@ import (
 type Event struct {
 	*bkclient.SolveStatus
 
+	// Usage is what the steps of a solve used, by the digest of their
+	// vertex. It comes once the solve is done, on an event of its own.
+	Usage map[string]StepUsage `json:"usage,omitempty"`
+
 	// Result is what the build produced. It is only set on the last event of
 	// a succeeded build.
 	Result *BuildResult `json:"result,omitempty"`
