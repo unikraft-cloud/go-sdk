@@ -614,6 +614,24 @@ type Source struct {
 	Filename *string `json:"filename,omitempty"`
 }
 
+// StepUsage is what a step of the build used while it ran.
+type StepUsage struct {
+	// The CPU time of the step, in nanoseconds.
+	CpuNanos int64 `json:"cpu_nanos"`
+
+	// The most memory the step held at once, in bytes.
+	PeakMemoryBytes int64 `json:"peak_memory_bytes"`
+
+	// The memory the step held each time buildkit sampled it, in bytes.
+	MemoryBytes []int64 `json:"memory_bytes"`
+
+	// The bytes the step read from disk.
+	ReadBytes int64 `json:"read_bytes"`
+
+	// The bytes the step wrote to disk.
+	WriteBytes int64 `json:"write_bytes"`
+}
+
 // hasMember reports whether the JSON object raw has any of the keys.
 func hasMember(raw json.RawMessage, keys ...string) (bool, error) {
 	var members map[string]json.RawMessage
