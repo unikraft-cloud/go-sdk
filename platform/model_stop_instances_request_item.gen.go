@@ -29,14 +29,17 @@ type StopInstancesRequestItem struct {
 	// phase. The instance is stopped when the last
 	// connection has been closed or the timeout expired.
 	// The maximum timeout may vary. Use -1 for the
-	// largest possible value. Must be 0 or omitted if
-	// force is set; any other value, including -1, is
+	// largest possible value. Values below -1 are
 	// rejected.
+	//
+	// A forced stop does not drain: with `force` set,
+	// `drain_timeout_ms` must be 0 or omitted, and any
+	// other value is rejected, -1 included.
 	//
 	// Note: This endpoint does not block. Use the wait
 	// endpoint for the instance to reach the stopped
 	// state.
-	DrainTimeoutMs *uint64 `json:"drain_timeout_ms,omitzero"`
+	DrainTimeoutMs *int64 `json:"drain_timeout_ms,omitzero"`
 	// Whether to perform a quick shutdown. This flag is
 	// overridden by force.
 	Quick *bool `json:"quick,omitzero"`

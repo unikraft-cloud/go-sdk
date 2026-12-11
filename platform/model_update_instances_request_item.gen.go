@@ -24,8 +24,8 @@ type UpdateInstancesRequestItem struct {
 	Id *string `json:"id,omitzero"`
 	// The property to modify.
 	Prop MutableInstanceProperty `json:"prop"`
-	// The operation to perform on the property.
-	Op MutableInstanceOperation `json:"op"`
+	// The operation to perform on the property. Defaults to `set`.
+	Op *MutableInstanceOperation `json:"op,omitzero"`
 	// The value for the update operation. The type depends on the property and operation:
 	// - For "image": image reference string, or object with image url,
 	// credentials, headers and pull policy
