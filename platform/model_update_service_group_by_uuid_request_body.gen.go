@@ -19,24 +19,18 @@ type UpdateServiceGroupByUUIDRequestBody struct {
 	Id *string `json:"id,omitzero"`
 	// The property to modify.
 	Prop MutableServiceGroupProperty `json:"prop"`
-	// The operation to perform.
-	Op MutableServiceGroupOperation `json:"op"`
+	// The operation to perform. Defaults to `set`.
+	Op *MutableServiceGroupOperation `json:"op,omitzero"`
 	// The value for the update operation. The type depends on the property and operation:
-	// - For "image": string
-	// - For "args": string or array of strings
-	// - For "env": object (for SET/ADD) or string/array of strings (for DEL)
-	// - For "memory_mb": integer
-	// - For "vcpus": integer
-	// - For "scale_to_zero": object with cooldown_time_ms, policy, and stateful fields
-	// - For "tags": array of strings
-	// - For "delete_lock": boolean
-	// - For "schedules": array of schedule objects (with name, when, action, and optional args fields).
-	// Use action "exec" together with args to execute a command at the scheduled time.
-	// - For "autokill": object with time_ms and num_requests fields
-	// - For "hostname": string (valid DNS label)
-	// - For "roms": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL
-	// - For "dependencies": array of instance identifiers (name or UUID)
-	// - For "sched_priority": SchedPriority enum value ("normal", "medium", "high", "admin")
+	// - For "services": array of service objects, as in `services` of the create
+	// request. SET replaces all services, ADD adds them, and DEL removes the services
+	// with the given port and protocol, skipping those the group does not have.
+	// - For "domains": array of domain objects, as in `domains` of the create request.
+	// SET replaces all domains, ADD adds them, and DEL removes the domains with the given name,
+	// skipping those the group does not have.
+	// - For "soft_limit": integer from 1 to 65535 (SET only)
+	// - For "hard_limit": integer from 1 to 65535 (SET only)
+	// - For "autokill": object with time_ms field (SET only)
 	Value *interface{} `json:"value,omitzero"`
 
 	// AdditionalProperties captures any JSON object members that do not map to

@@ -21,8 +21,9 @@ type SuspendInstancesRequestItem struct {
 	// The name of the resource.
 	Name *string `json:"name,omitzero"`
 	// Timeout for draining connections in milliseconds. No draining
-	// will occur if set to 0. Use -1 for the largest possible value.
-	DrainTimeoutMs *uint64 `json:"drain_timeout_ms,omitzero"`
+	// will occur if set to 0. Use -1 for the largest possible value;
+	// values below -1 are rejected.
+	DrainTimeoutMs *int64 `json:"drain_timeout_ms,omitzero"`
 
 	// AdditionalProperties captures any JSON object members that do not map to
 	// an explicit field above.
