@@ -27,6 +27,11 @@ type CreateInstanceRequest struct {
 	// Either an image or a template must be specified. Accepts either a plain
 	// image reference string (`"nginx:latest"`) or an object carrying additional
 	// pull configuration (`{"url": "nginx:latest", "pull_policy": "always"}`).
+	//
+	// The create request checks only that the reference is well-formed. The
+	// platform pulls the image in the background, so a reference to an image
+	// that does not exist is reported when the instance starts: the instance
+	// stops with `stop_code` 1 (`NOMEDIUM`).
 	Image ImageSource `json:"image,omitzero"`
 	// The arguments to pass to the instance when it starts.
 	Args []string `json:"args,omitzero"`
@@ -74,9 +79,10 @@ type CreateInstanceRequest struct {
 	// should behave when it stops or crashes. Cannot be combined with
 	// the `delete-on-stop` feature.
 	RestartPolicy *InstanceRestartPolicy `json:"restart_policy,omitzero"`
-	// Scale-to-zero configuration for the instance. Requires
-	// `service_group` to be set. Cannot be combined with the
-	// `delete-on-stop` feature.
+	// Scale-to-zero configuration for the instance. Cannot be combined with
+	// the `delete-on-stop` feature. Without a `service_group`, the instance
+	// takes no external traffic: internal traffic to its private IP or
+	// private FQDN wakes it up, as does an explicit start.
 	ScaleToZero *CreateInstanceScaleToZero `json:"scale_to_zero,omitzero"`
 	// Number of vCPUs to allocate for the instance. Defaults to 1.
 	Vcpus *int32 `json:"vcpus,omitzero"`
