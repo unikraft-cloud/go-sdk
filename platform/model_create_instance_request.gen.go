@@ -33,8 +33,20 @@ type CreateInstanceRequest struct {
 	// that does not exist is reported when the instance starts: the instance
 	// stops with `stop_code` 1 (`NOMEDIUM`).
 	Image ImageSource `json:"image,omitzero"`
-	// The arguments to pass to the instance when it starts.
+	// The arguments to pass to the instance when it starts. They replace the
+	// `Cmd` of the image. The command line is the entrypoint followed by the
+	// arguments.
 	Args []string `json:"args,omitzero"`
+	// The entrypoint of the instance, which replaces the `Entrypoint` of the
+	// image and drops the `Cmd` of the image. An empty array gives an empty
+	// entrypoint. Cannot be used with templates that have a snapshot,
+	// `branch_from` or `checkpoint`.
+	Entrypoint []string `json:"entrypoint,omitzero"`
+	// The working directory of the instance, which replaces the `WorkingDir` of
+	// the image. Must be an absolute path. The platform sends it to the instance
+	// as the `PWD` environment variable. Cannot be used with templates that have
+	// a snapshot, `branch_from` or `checkpoint`.
+	Workdir *string `json:"workdir,omitzero"`
 	// Environment variables to set for the instance.
 	Env map[string]string `json:"env,omitzero"`
 	// Memory in MB to allocate for the instance. Default is 128.
