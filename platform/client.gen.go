@@ -718,6 +718,13 @@ type Client interface {
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/instances#wait-instances
 	WaitInstances(ctx context.Context, request []WaitInstancesRequestItem, opts WaitInstancesOpts) (*Response[WaitInstancesResponseData], error)
+	// List the nodes of the metro. Only available on metros that span multiple
+	// nodes.
+	//
+	// Performs: GET /v1/nodes
+	//
+	// See: https://unikraft.com/docs/api/platform/v1/node#get-nodes
+	GetNodes(ctx context.Context) (*Response[GetNodesResponseData], error)
 	// Return the status of a full-system health check.
 	//
 	// Performs: GET /v1/healthz
@@ -2426,6 +2433,16 @@ func (c *client) WaitInstances(ctx context.Context, request []WaitInstancesReque
 
 	resp := &Response[WaitInstancesResponseData]{}
 	if err := doRequest[WaitInstancesResponseData](ctx, c.request, http.MethodGet, requestPath, query, bytes.NewReader(body), resp, nil); err != nil {
+		return resp, err
+	}
+	return resp, nil
+}
+
+func (c *client) GetNodes(ctx context.Context) (*Response[GetNodesResponseData], error) {
+	requestPath := "/v1/nodes"
+
+	resp := &Response[GetNodesResponseData]{}
+	if err := doRequest[GetNodesResponseData](ctx, c.request, http.MethodGet, requestPath, nil, nil, resp, nil); err != nil {
 		return resp, err
 	}
 	return resp, nil

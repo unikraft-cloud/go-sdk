@@ -24,6 +24,8 @@ type CreateVolumeResponse struct {
 	Data *CreateVolumeResponseData `json:"data,omitzero"`
 	// A list of errors which may have occurred during the request.
 	Errors []ResponseError `json:"errors,omitzero"`
+	// A list of warnings about the request, set also on failed requests.
+	Warnings []ResponseWarning `json:"warnings,omitzero"`
 	// The operation time in microseconds.
 	OpTimeUs *uint64 `json:"op_time_us,omitzero"`
 

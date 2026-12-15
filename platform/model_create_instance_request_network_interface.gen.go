@@ -23,6 +23,9 @@ type CreateInstanceRequestNetworkInterface struct {
 	// The TAP device to attach the interface to. Provide it together
 	// with ip.
 	TapName *string `json:"tap_name,omitzero"`
+	// Absolute path of the network namespace that holds tap_name. Defaults to
+	// the platform's namespace.
+	TapNetns *string `json:"tap_netns,omitzero"`
 	// The interface IP address in CIDR notation. Provide it together
 	// with tap_name to bring your own interface.
 	Ip *string `json:"ip,omitzero"`

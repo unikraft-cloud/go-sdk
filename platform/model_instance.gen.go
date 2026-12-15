@@ -39,7 +39,8 @@ type Instance struct {
 	// accessible from the public Internet.
 	PrivateFqdn *string `json:"private_fqdn,omitzero"`
 	// The image used to create the instance. This is a reference to the
-	// Unikraft image that was used to create the instance.
+	// Unikraft image that was used to create the instance, or `null` if the
+	// image is unknown.
 	Image string `json:"image"`
 	// The amount of memory in megabytes allocated for the instance. This is the
 	// total amount of memory that is available to the instance for its
