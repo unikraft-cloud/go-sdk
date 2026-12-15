@@ -218,6 +218,9 @@ func doRequest[T any](ctx context.Context, req *Request, method, path string, qu
 			if err := json.Unmarshal(target.body.Bytes(), target); err != nil {
 				return errors.Join(rerr, fmt.Errorf("parsing response: %w", err))
 			}
+			for _, w := range target.Warnings {
+				req.copts.WarningHandler()(ctx, w)
+			}
 			return errors.Join(rerr, NewFromResponse(target))
 		}
 
@@ -299,6 +302,9 @@ func doRequest[T any](ctx context.Context, req *Request, method, path string, qu
 
 		if err := json.Unmarshal(target.body.Bytes(), target); err != nil {
 			return errors.Join(rerr, fmt.Errorf("parsing response: %w", err))
+		}
+		for _, w := range target.Warnings {
+			req.copts.WarningHandler()(ctx, w)
 		}
 		if target.Status != ResponseStatusSuccess && target.Status != "" {
 			return errors.Join(rerr, NewFromResponse(target))

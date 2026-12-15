@@ -216,6 +216,11 @@ func doRequest[T any](ctx context.Context, req *Request, method, path string, qu
 			if err := json.Unmarshal(target.body.Bytes(), target); err != nil {
 				return errors.Join(rerr, fmt.Errorf("parsing response: %w", err))
 			}
+{{- if eq (.Var "package" "") "platform"}}
+			for _, w := range target.Warnings {
+				req.copts.WarningHandler()(ctx, w)
+			}
+{{- end}}
 {{- if or (eq (.Var "package" "") "platform") (eq (.Var "package" "") "sandbox")}}
 			return errors.Join(rerr, NewFromResponse(target))
 {{- else}}
@@ -302,6 +307,11 @@ func doRequest[T any](ctx context.Context, req *Request, method, path string, qu
 		if err := json.Unmarshal(target.body.Bytes(), target); err != nil {
 			return errors.Join(rerr, fmt.Errorf("parsing response: %w", err))
 		}
+{{- if eq (.Var "package" "") "platform"}}
+		for _, w := range target.Warnings {
+			req.copts.WarningHandler()(ctx, w)
+		}
+{{- end}}
 		if target.Status != ResponseStatusSuccess && target.Status != "" {
 {{- if or (eq (.Var "package" "") "platform") (eq (.Var "package" "") "sandbox")}}
 			return errors.Join(rerr, NewFromResponse(target))

@@ -100,6 +100,12 @@ func newClient(options *ClientOptions) Client {
 	if options.HTTPClient() == nil {
 		options.SetHTTPClient(httpclient.NewHTTPClient())
 	}
+{{- if eq ($.Var "package" "") "platform"}}
+
+	if options.WarningHandler() == nil {
+		options.SetWarningHandler(LogWarning)
+	}
+{{- end}}
 
 	return &client{
 		request: &Request{

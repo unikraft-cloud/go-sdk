@@ -1126,6 +1126,10 @@ func newClient(options *ClientOptions) Client {
 		options.SetHTTPClient(httpclient.NewHTTPClient())
 	}
 
+	if options.WarningHandler() == nil {
+		options.SetWarningHandler(LogWarning)
+	}
+
 	return &client{
 		request: &Request{
 			copts: options,
