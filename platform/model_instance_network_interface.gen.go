@@ -31,6 +31,8 @@ type InstanceNetworkInterface struct {
 	Name *string `json:"name,omitzero"`
 	// The TAP device to attach the interface. Provide it together with ip.
 	TapName *string `json:"tap_name,omitzero"`
+	// Network namespace of tap_name. Defaults to the platform's namespace.
+	TapNetns *string `json:"tap_netns,omitzero"`
 	// Whether the interface is automatically configured inside the guest
 	// (IP address, routes, etc.). When absent or true, autoconfiguration
 	// is enabled. Present and false when the guest is expected to
