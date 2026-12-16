@@ -14,22 +14,38 @@ import (
 
 var _ time.Time
 
-// AutoscalePolicy defines the autoscale policy for a service. Right now it
-// contains fields from both the `ondemand` and `step` policies. They are
-// marked both as optional, so only one of them should be set at a time. This
-// is a current limitation of the API design.
+// AutoscalePolicy defines an autoscale policy for a service group. The fields
+// besides `name`, `type` and `enabled` depend on the policy `type`; a field
+// that does not belong to the given type is rejected.
 type AutoscalePolicy struct {
-	// The name of the policy.
+	// The name of the policy, unique within the service group and stored in
+	// lowercase. At most 31 characters of letters and digits, with single
+	// hyphens inside and dots between labels, as in a DNS name without the
+	// trailing dot.
 	Name string `json:"name"`
-	// Whether the policy is enabled.
+	// The type of the policy.
+	Type AutoscalePolicyType `json:"type"`
+	// Whether the policy is enabled. Only reported in responses.
 	Enabled *bool `json:"enabled,omitzero"`
-	// Metric to use for the step policy (only for step policies).
+	// Metric to scale on. Only for `step` policies; defaults to `cpu`.
 	Metric *StepPolicyMetric `json:"metric,omitzero"`
-	// The type of adjustment to be made in the step policy (only for step policies).
+	// The type of adjustment of the steps. Only for `step` policies; defaults
+	// to `change`.
 	AdjustmentType *AdjustmentType `json:"adjustment_type,omitzero"`
-	// The steps for the step policy. Each step defines an adjustment value and
-	// optional bounds.
+	// The steps of the policy, between 1 and 4. Each step defines an
+	// adjustment value and optional bounds; steps must be sorted, must not
+	// overlap and must leave no gaps. Required for `step` policies, and only
+	// valid for them.
 	Steps []AutoscalePolicyStep `json:"steps,omitzero"`
+	// Time in milliseconds after which an idle instance is deleted. Required
+	// for `idle` policies, and only valid for them.
+	IdleTimeMs *int64 `json:"idle_time_ms,omitzero"`
+	// Number of requests after which a new instance is created. Required for
+	// `create` policies, and only valid for them.
+	NumRequests *int64 `json:"num_requests,omitzero"`
+	// Whether to replace the instance that went over `num_requests`. Only for
+	// `create` policies.
+	Replace *bool `json:"replace,omitzero"`
 
 	// AdditionalProperties captures any JSON object members that do not map to
 	// an explicit field above.

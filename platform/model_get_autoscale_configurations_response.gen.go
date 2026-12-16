@@ -17,7 +17,7 @@ var _ time.Time
 // The response message for a GetAutoscaleConfigurationsRequest.
 type GetAutoscaleConfigurationsResponse struct {
 	// The status of the response.
-	Status GetAutoscaleConfigurationsResponseStatus `json:"status"`
+	Status ResponseStatus `json:"status"`
 	// An optional message providing additional information about the status.
 	Message *string `json:"message,omitzero"`
 	// The response data for this request.

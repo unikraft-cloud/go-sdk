@@ -11,7 +11,7 @@ package platform
 type AdjustmentType string
 
 const (
-	AdjustmentTypeChange     AdjustmentType = "change"
-	AdjustmentTypeExact      AdjustmentType = "exact"
-	AdjustmentTypePercentage AdjustmentType = "percentage"
+	AdjustmentTypeChange  AdjustmentType = "change"
+	AdjustmentTypeExact   AdjustmentType = "exact"
+	AdjustmentTypePercent AdjustmentType = "percent"
 )

@@ -24,6 +24,16 @@ type SubscribeAuditEventsOpts struct {
 	HeartbeatTimeout time.Duration
 }
 
+// DeleteAutoscaleConfigurationPoliciesOpts holds options for [Client.DeleteAutoscaleConfigurationPolicies].
+type DeleteAutoscaleConfigurationPoliciesOpts struct {
+	Name []string
+}
+
+// GetAutoscaleConfigurationPoliciesOpts holds options for [Client.GetAutoscaleConfigurationPolicies].
+type GetAutoscaleConfigurationPoliciesOpts struct {
+	Name []string
+}
+
 // GetAutoscaleConfigurationsOpts holds options for [Client.GetAutoscaleConfigurations].
 type GetAutoscaleConfigurationsOpts struct {
 	Uuid []string

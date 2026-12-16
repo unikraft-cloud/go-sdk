@@ -22,7 +22,9 @@ type CreateServiceGroupRequest struct {
 	// The name of the node to place the resource on. If not provided, the
 	// platform picks one. Only accepted on metros that span multiple nodes.
 	Node *string `json:"node,omitzero"`
-	// Services to expose. At least one service is required.
+	// Services to expose. The list may be empty: a service group without
+	// services takes no external traffic, and services can be added later
+	// with an update.
 	Services []Service `json:"services"`
 	// Description of domains associated with the service group.
 	Domains []CreateServiceGroupRequestDomain `json:"domains,omitzero"`
