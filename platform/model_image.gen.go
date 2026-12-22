@@ -27,6 +27,9 @@ type Image struct {
 	Url string `json:"url"`
 	// The time the image was created.
 	CreatedAt time.Time `json:"created_at"`
+	// The UUID of the user that owns the image. Only returned to callers
+	// with the `root` permission. Not returned by the image store.
+	Owner *string `json:"owner,omitzero"`
 	// Whether the image is an initrd or ROM.
 	InitrdOrRom bool `json:"initrd_or_rom"`
 	// The size of the image in bytes.

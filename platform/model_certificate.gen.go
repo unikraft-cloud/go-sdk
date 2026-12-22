@@ -31,6 +31,9 @@ type Certificate struct {
 	Node *string `json:"node,omitzero"`
 	// The time the certificate was created.
 	CreatedAt time.Time `json:"created_at"`
+	// The UUID of the user that owns the certificate. Only returned to callers
+	// with the `root` permission.
+	Owner *string `json:"owner,omitzero"`
 	// The common name (CN) field from the certificate's subject.
 	//
 	// This is typically the primary domain name that the certificate is issued
