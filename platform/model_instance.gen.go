@@ -31,6 +31,9 @@ type Instance struct {
 	Node *string `json:"node,omitzero"`
 	// The time the instance was created.
 	CreatedAt time.Time `json:"created_at"`
+	// The UUID of the user that owns the instance. Only returned to callers
+	// with the `root` permission.
+	Owner *string `json:"owner,omitzero"`
 	// The state of the instance. This indicates the current state of the
 	// instance, such as whether it is running, stopped, or in an error state.
 	State InstanceState `json:"state"`
