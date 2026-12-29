@@ -3,7 +3,7 @@ module unikraft.com/cloud/sdk/plugins/sandbox
 go 1.27.4
 
 require (
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/docker/go-units v0.5.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/sys v0.51.0
