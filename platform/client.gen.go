@@ -41,7 +41,7 @@ type Client interface {
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#create-autoscale-configuration-by-service-group-uuid
 	CreateAutoscaleConfigurationByServiceGroupUUID(ctx context.Context, uuid string, request CreateAutoscaleConfigurationByServiceGroupUUIDRequest) (*Response[CreateAutoscaleConfigurationsResponseData], error)
-	// Add a new autoscale policy to a service group by UUID.
+	// Add autoscale policies to a service group by UUID.
 	//
 	// @param `uuid`
 	//
@@ -51,7 +51,7 @@ type Client interface {
 	// Performs: POST /v1/services/{uuid}/autoscale/policies
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#create-autoscale-configuration-policy
-	CreateAutoscaleConfigurationPolicy(ctx context.Context, uuid string, request CreateAutoscaleConfigurationPolicyRequest) (*Response[CreateAutoscaleConfigurationPolicyResponseData], error)
+	CreateAutoscaleConfigurationPolicy(ctx context.Context, uuid string, request []CreateAutoscaleConfigurationPolicyRequest) (*Response[CreateAutoscaleConfigurationPolicyResponseData], error)
 	// Create one or more autoscale configurations for the specified service groups.
 	//
 	// @param `request`
@@ -61,17 +61,24 @@ type Client interface {
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#create-autoscale-configurations
 	CreateAutoscaleConfigurations(ctx context.Context, request []CreateAutoscaleConfigurationsRequestConfiguration) (*Response[CreateAutoscaleConfigurationsResponseData], error)
-	// Delete autoscale policies for a service group by UUID.
+	// Delete autoscale policies of a service group by name.
+	//
+	// Name the policies either in the request body or as `name` query
+	// parameters, but not both. Without a body or query parameter, the request
+	// fails with "Missing ID".
 	//
 	// @param `uuid`
 	//
 	// @param `request`
 	// 	The request body for this operation.
 	//
+	// @param `opts`
+	// 	Optional query parameters for this operation.
+	//
 	// Performs: DELETE /v1/services/{uuid}/autoscale/policies
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#delete-autoscale-configuration-policies
-	DeleteAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request DeletePolicyRequest) (*Response[DeleteAutoscaleConfigurationPolicyResponseData], error)
+	DeleteAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request []DeletePolicyRequest, opts DeleteAutoscaleConfigurationPoliciesOpts) (*Response[DeleteAutoscaleConfigurationPolicyResponseData], error)
 	// Delete an autoscale policy by name for a service group by UUID.
 	//
 	// @param `uuid`
@@ -99,17 +106,26 @@ type Client interface {
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#delete-autoscale-configurations-by-service-group-uuid
 	DeleteAutoscaleConfigurationsByServiceGroupUUID(ctx context.Context, uuid string) (*Response[DeleteAutoscaleConfigurationsResponseData], error)
-	// List autoscale policies for a service group by UUID.
+	// Get autoscale policies of a service group by name.
+	//
+	// Name the policies either in the request body or as `name` query
+	// parameters, but not both. Without a body or query parameter, the request
+	// fails with "Missing ID"; an empty array returns no policies. To list all
+	// policies of a service group, get its autoscale configuration, which
+	// includes `policies`.
 	//
 	// @param `uuid`
 	//
 	// @param `request`
 	// 	The request body for this operation.
 	//
+	// @param `opts`
+	// 	Optional query parameters for this operation.
+	//
 	// Performs: GET /v1/services/{uuid}/autoscale/policies
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/autoscale#get-autoscale-configuration-policies
-	GetAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request GetAutoscaleConfigurationPolicyRequest) (*Response[GetAutoscaleConfigurationPolicyResponseData], error)
+	GetAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request []GetAutoscaleConfigurationPolicyRequest, opts GetAutoscaleConfigurationPoliciesOpts) (*Response[GetAutoscaleConfigurationPolicyResponseData], error)
 	// Get an autoscale policy by name for a service group by UUID.
 	//
 	// @param `uuid`
@@ -702,6 +718,13 @@ type Client interface {
 	//
 	// See: https://unikraft.com/docs/api/platform/v1/instances#wait-instances
 	WaitInstances(ctx context.Context, request []WaitInstancesRequestItem, opts WaitInstancesOpts) (*Response[WaitInstancesResponseData], error)
+	// List the nodes of the metro. Only available on metros that span multiple
+	// nodes.
+	//
+	// Performs: GET /v1/nodes
+	//
+	// See: https://unikraft.com/docs/api/platform/v1/node#get-nodes
+	GetNodes(ctx context.Context) (*Response[GetNodesResponseData], error)
 	// Return the status of a full-system health check.
 	//
 	// Performs: GET /v1/healthz
@@ -1103,6 +1126,10 @@ func newClient(options *ClientOptions) Client {
 		options.SetHTTPClient(httpclient.NewHTTPClient())
 	}
 
+	if options.WarningHandler() == nil {
+		options.SetWarningHandler(LogWarning)
+	}
+
 	return &client{
 		request: &Request{
 			copts: options,
@@ -1178,13 +1205,17 @@ func (c *client) CreateAutoscaleConfigurationByServiceGroupUUID(ctx context.Cont
 	return resp, nil
 }
 
-func (c *client) CreateAutoscaleConfigurationPolicy(ctx context.Context, uuid string, request CreateAutoscaleConfigurationPolicyRequest) (*Response[CreateAutoscaleConfigurationPolicyResponseData], error) {
+func (c *client) CreateAutoscaleConfigurationPolicy(ctx context.Context, uuid string, request []CreateAutoscaleConfigurationPolicyRequest) (*Response[CreateAutoscaleConfigurationPolicyResponseData], error) {
 	requestPath := "/v1/services/{uuid}/autoscale/policies"
 	requestPath = strings.ReplaceAll(requestPath, "{uuid}", url.PathEscape(string(uuid)))
 
-	body, err := json.Marshal(request)
-	if err != nil {
-		return nil, fmt.Errorf("error marshalling request body: %w", err)
+	var body []byte
+	var err error
+	if request != nil {
+		body, err = json.Marshal(request)
+		if err != nil {
+			return nil, fmt.Errorf("error marshalling request body: %w", err)
+		}
 	}
 
 	resp := &Response[CreateAutoscaleConfigurationPolicyResponseData]{}
@@ -1213,17 +1244,26 @@ func (c *client) CreateAutoscaleConfigurations(ctx context.Context, request []Cr
 	return resp, nil
 }
 
-func (c *client) DeleteAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request DeletePolicyRequest) (*Response[DeleteAutoscaleConfigurationPolicyResponseData], error) {
+func (c *client) DeleteAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request []DeletePolicyRequest, opts DeleteAutoscaleConfigurationPoliciesOpts) (*Response[DeleteAutoscaleConfigurationPolicyResponseData], error) {
 	requestPath := "/v1/services/{uuid}/autoscale/policies"
 	requestPath = strings.ReplaceAll(requestPath, "{uuid}", url.PathEscape(string(uuid)))
 
-	body, err := json.Marshal(request)
-	if err != nil {
-		return nil, fmt.Errorf("error marshalling request body: %w", err)
+	query := make(url.Values)
+	for _, v := range opts.Name {
+		query.Add("name", string(v))
+	}
+
+	var body []byte
+	var err error
+	if request != nil {
+		body, err = json.Marshal(request)
+		if err != nil {
+			return nil, fmt.Errorf("error marshalling request body: %w", err)
+		}
 	}
 
 	resp := &Response[DeleteAutoscaleConfigurationPolicyResponseData]{}
-	if err := doRequest[DeleteAutoscaleConfigurationPolicyResponseData](ctx, c.request, http.MethodDelete, requestPath, nil, bytes.NewReader(body), resp, nil); err != nil {
+	if err := doRequest[DeleteAutoscaleConfigurationPolicyResponseData](ctx, c.request, http.MethodDelete, requestPath, query, bytes.NewReader(body), resp, nil); err != nil {
 		return resp, err
 	}
 	return resp, nil
@@ -1271,17 +1311,26 @@ func (c *client) DeleteAutoscaleConfigurationsByServiceGroupUUID(ctx context.Con
 	return resp, nil
 }
 
-func (c *client) GetAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request GetAutoscaleConfigurationPolicyRequest) (*Response[GetAutoscaleConfigurationPolicyResponseData], error) {
+func (c *client) GetAutoscaleConfigurationPolicies(ctx context.Context, uuid string, request []GetAutoscaleConfigurationPolicyRequest, opts GetAutoscaleConfigurationPoliciesOpts) (*Response[GetAutoscaleConfigurationPolicyResponseData], error) {
 	requestPath := "/v1/services/{uuid}/autoscale/policies"
 	requestPath = strings.ReplaceAll(requestPath, "{uuid}", url.PathEscape(string(uuid)))
 
-	body, err := json.Marshal(request)
-	if err != nil {
-		return nil, fmt.Errorf("error marshalling request body: %w", err)
+	query := make(url.Values)
+	for _, v := range opts.Name {
+		query.Add("name", string(v))
+	}
+
+	var body []byte
+	var err error
+	if request != nil {
+		body, err = json.Marshal(request)
+		if err != nil {
+			return nil, fmt.Errorf("error marshalling request body: %w", err)
+		}
 	}
 
 	resp := &Response[GetAutoscaleConfigurationPolicyResponseData]{}
-	if err := doRequest[GetAutoscaleConfigurationPolicyResponseData](ctx, c.request, http.MethodGet, requestPath, nil, bytes.NewReader(body), resp, nil); err != nil {
+	if err := doRequest[GetAutoscaleConfigurationPolicyResponseData](ctx, c.request, http.MethodGet, requestPath, query, bytes.NewReader(body), resp, nil); err != nil {
 		return resp, err
 	}
 	return resp, nil
@@ -2388,6 +2437,16 @@ func (c *client) WaitInstances(ctx context.Context, request []WaitInstancesReque
 
 	resp := &Response[WaitInstancesResponseData]{}
 	if err := doRequest[WaitInstancesResponseData](ctx, c.request, http.MethodGet, requestPath, query, bytes.NewReader(body), resp, nil); err != nil {
+		return resp, err
+	}
+	return resp, nil
+}
+
+func (c *client) GetNodes(ctx context.Context) (*Response[GetNodesResponseData], error) {
+	requestPath := "/v1/nodes"
+
+	resp := &Response[GetNodesResponseData]{}
+	if err := doRequest[GetNodesResponseData](ctx, c.request, http.MethodGet, requestPath, nil, nil, resp, nil); err != nil {
 		return resp, err
 	}
 	return resp, nil

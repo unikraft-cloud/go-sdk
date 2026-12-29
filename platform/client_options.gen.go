@@ -7,6 +7,8 @@
 package platform
 
 import (
+	"context"
+
 	"unikraft.com/cloud/sdk/pkg/httpclient"
 )
 
@@ -16,10 +18,11 @@ type ClientOption func(*ClientOptions)
 type ClientOptions struct {
 	defaultEndpoint string
 
-	token         string
-	allowInsecure bool
-	userAgent     string
-	httpClient    httpclient.HTTPClient
+	token          string
+	allowInsecure  bool
+	userAgent      string
+	httpClient     httpclient.HTTPClient
+	warningHandler func(context.Context, ResponseWarning)
 }
 
 // DefaultEndpoint retrieves the default API endpoint.
@@ -79,6 +82,18 @@ func (opts *ClientOptions) HTTPClient() httpclient.HTTPClient {
 	return opts.httpClient
 }
 
+// SetWarningHandler sets the function called for each warning of an API
+// response.
+func (opts *ClientOptions) SetWarningHandler(h func(context.Context, ResponseWarning)) {
+	opts.warningHandler = h
+}
+
+// WarningHandler returns the function called for each warning of an API
+// response.
+func (opts *ClientOptions) WarningHandler() func(context.Context, ResponseWarning) {
+	return opts.warningHandler
+}
+
 // WithDefaultEndpoint sets the default API endpoint for the client.
 func WithDefaultEndpoint(endpoint string) ClientOption {
 	return func(client *ClientOptions) {
@@ -121,5 +136,13 @@ func WithUserAgent(ua string) ClientOption {
 func WithAllowInsecure(allow bool) ClientOption {
 	return func(client *ClientOptions) {
 		client.SetAllowInsecure(allow)
+	}
+}
+
+// WithWarningHandler sets the function called for each warning of an API
+// response, in place of [LogWarning].
+func WithWarningHandler(h func(context.Context, ResponseWarning)) ClientOption {
+	return func(client *ClientOptions) {
+		client.SetWarningHandler(h)
 	}
 }

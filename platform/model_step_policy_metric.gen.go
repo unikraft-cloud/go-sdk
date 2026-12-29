@@ -12,5 +12,7 @@ package platform
 type StepPolicyMetric string
 
 const (
-	StepPolicyMetricCpu StepPolicyMetric = "cpu"
+	StepPolicyMetricCpu          StepPolicyMetric = "cpu"
+	StepPolicyMetricInflightReqs StepPolicyMetric = "inflight_reqs"
+	StepPolicyMetricReqsPerSec   StepPolicyMetric = "reqs_per_sec"
 )

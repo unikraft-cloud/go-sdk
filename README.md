@@ -80,3 +80,18 @@ client := platform.NewClient(
 	platform.WithDefaultMetro("fra"),
 )
 ```
+
+### Warnings
+
+The API can add warnings to a response, for example when a request uses a
+deprecated field. By default the client logs each one with
+`platform.LogWarning`, on the logger of the request's context. Use
+`WithWarningHandler` to handle them some other way:
+
+```go
+client := platform.NewClient(
+	platform.WithWarningHandler(func(ctx context.Context, w platform.ResponseWarning) {
+		// ...
+	}),
+)
+```

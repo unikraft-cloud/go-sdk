@@ -31,6 +31,10 @@ type Response[T any] struct {
 	// Errors are the list of errors that have occurred.
 	Errors []ResponseError `json:"errors,omitempty"`
 
+	// Warnings are the list of warnings about the request, such as the use of
+	// a deprecated field. They are also set on failed requests.
+	Warnings []ResponseWarning `json:"warnings,omitzero"`
+
 	// On a successful response, the data element is returned with relevant
 	// information.
 	Data *T `json:"data,omitempty"`

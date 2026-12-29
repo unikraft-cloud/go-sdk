@@ -19,12 +19,16 @@ type UpdateInstanceByUUIDRequestBody struct {
 	Id *string `json:"id,omitzero"`
 	// The property to modify.
 	Prop MutableInstanceProperty `json:"prop"`
-	// The operation to perform on the property.
-	Op MutableInstanceOperation `json:"op"`
+	// The operation to perform on the property. Defaults to `set`.
+	Op *MutableInstanceOperation `json:"op,omitzero"`
 	// The value for the update operation. The type depends on the property and operation:
 	// - For "image": image reference string, or object with image url,
 	// credentials, headers and pull policy
 	// - For "args": string or array of strings
+	// - For "entrypoint": string, array of strings, or null to use the
+	// `Entrypoint` of the image
+	// - For "workdir": absolute path, or null or an empty string to use the
+	// `WorkingDir` of the image
 	// - For "env": object (for SET/ADD) or string/array of strings (for DEL)
 	// - For "memory_mb": integer
 	// - For "vcpus": integer

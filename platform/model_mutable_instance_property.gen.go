@@ -12,6 +12,8 @@ type MutableInstanceProperty string
 const (
 	MutableInstancePropertyImage         MutableInstanceProperty = "image"
 	MutableInstancePropertyArgs          MutableInstanceProperty = "args"
+	MutableInstancePropertyEntrypoint    MutableInstanceProperty = "entrypoint"
+	MutableInstancePropertyWorkdir       MutableInstanceProperty = "workdir"
 	MutableInstancePropertyEnv           MutableInstanceProperty = "env"
 	MutableInstancePropertyMemoryMb      MutableInstanceProperty = "memory_mb"
 	MutableInstancePropertyVcpus         MutableInstanceProperty = "vcpus"
