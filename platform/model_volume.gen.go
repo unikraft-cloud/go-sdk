@@ -31,6 +31,9 @@ type Volume struct {
 	Node *string `json:"node,omitzero"`
 	// The time the volume was created.
 	CreatedAt time.Time `json:"created_at"`
+	// The UUID of the user that owns the volume. Only returned to callers
+	// with the `root` permission.
+	Owner *string `json:"owner,omitzero"`
 	// Current state of the volume.
 	State VolumeState `json:"state"`
 	// The size of the volume in megabytes.
