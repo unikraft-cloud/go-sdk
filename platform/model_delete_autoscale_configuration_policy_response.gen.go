@@ -14,15 +14,18 @@ import (
 
 var _ time.Time
 
+// The response message for deleting an autoscale configuration policy.
 type DeleteAutoscaleConfigurationPolicyResponse struct {
 	// The status of the response.
 	Status ResponseStatus `json:"status"`
 	// An optional message providing additional information about the status.
 	Message *string `json:"message,omitzero"`
 	// The response data for this request.
-	Data DeleteAutoscaleConfigurationPolicyResponseData `json:"data"`
+	Data *DeleteAutoscaleConfigurationPolicyResponseData `json:"data,omitzero"`
 	// A list of errors which may have occurred during the request.
 	Errors []ResponseError `json:"errors,omitzero"`
+	// A list of warnings about the request, set also on failed requests.
+	Warnings []ResponseWarning `json:"warnings,omitzero"`
 	// The operation time in microseconds.
 	OpTimeUs *uint64 `json:"op_time_us,omitzero"`
 
