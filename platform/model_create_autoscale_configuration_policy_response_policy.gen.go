@@ -16,14 +16,14 @@ var _ time.Time
 
 // Per-item result for a create autoscale configuration policy operation.
 type CreateAutoscaleConfigurationPolicyResponsePolicy struct {
+	// Indicates whether the operation was successful for this item.
+	Status ResponseStatus `json:"status"`
+	// An optional message providing additional information.
+	Message *string `json:"message,omitzero"`
+	// An optional error code.
+	Error *int32 `json:"error,omitzero"`
 	// The name of the policy.
 	Name string `json:"name"`
-	// The status of the response.
-	Status ResponseStatus `json:"status"`
-	// An optional message providing additional information about the status.
-	Message *string `json:"message,omitzero"`
-	// An optional error code providing additional information about the status.
-	Error *int32 `json:"error,omitzero"`
 
 	// AdditionalProperties captures any JSON object members that do not map to
 	// an explicit field above.
